@@ -1,0 +1,14 @@
+﻿{
+  "id": "/",
+  "name": "Pantrykeeper - Food Expiry Tracker",
+  "short_name": "Pantrykeeper",
+  "description": "Track your food inventory and expiry dates.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f4f6f1",
+  "theme_color": "#f4f6f1",
+  "icons": [
+    { "src": "/icons/pantrykeeper.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
