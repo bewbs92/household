@@ -109,11 +109,30 @@ function App() {
       setPushEnabled(false);
       return;
     }
-    navigator.serviceWorker.ready
-      .then(registration => registration.pushManager.getSubscription())
-      .then(subscription => setPushEnabled(Boolean(subscription)))
-      .catch(() => setPushEnabled(false));
-  }, [session?.access_token]);
+    const accessToken = session.access_token;
+    async function syncExistingSubscription() {
+      const registration = await navigator.serviceWorker.ready;
+      const subscription = await registration.pushManager.getSubscription();
+      if (!subscription) {
+        setPushEnabled(false);
+        return;
+      }
+      const response = await fetch(`${import.meta.env.VITE_API_URL}/api/v1/push/subscriptions`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${accessToken}`,
+        },
+        body: JSON.stringify(subscription.toJSON()),
+      });
+      if (!response.ok) throw new Error('Could not sync this device notification subscription.');
+      setPushEnabled(true);
+    }
+    syncExistingSubscription().catch(error => {
+      setPushEnabled(false);
+      setMessage(error instanceof Error ? error.message : 'Could not sync notification settings.');
+    });
+  }, [session?.user.id]);
 
   async function request(path: string, init: RequestInit = {}) {
     if (!session) throw new Error('Please sign in again.');
