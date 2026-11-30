@@ -20,3 +20,6 @@ The browser asks for notification permission only after a user action, waits for
 
 ## Scheduled reminder sender
 The GitHub Actions workflow runs a Node script independently of your computer. The script uses a server-only Supabase secret key to query active products and subscriptions, then `web-push` encrypts and sends each push using the VAPID key pair. Successful deliveries are recorded by subscription, product, and expiry date, so a daily rerun does not send duplicates. The database unique index is a second guard; the workflow concurrency group prevents overlapping runs. Push providers return 404/410 for expired endpoints, which the sender removes. GitHub cron timing is approximate, and actual delivery depends on the browser/device allowing background notifications.
+
+## Refreshing after an app resumes
+Installed apps can be suspended by the browser or operating system. The app listens for page visibility, window focus, and network reconnect events, then refreshes inventory when it resumes. A ref-based in-flight guard lets several resume events trigger at once without sending duplicate requests; ordinary dashboard tab changes do not cause a fetch.

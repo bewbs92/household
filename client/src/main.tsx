@@ -47,26 +47,62 @@ function App() {
   const [statusFilter, setStatusFilter] = useState<'all' | ProductStatus>('all');
   const [editing, setEditing] = useState<Product | 'new' | null>(null);
   const [form, setForm] = useState<ProductInput>(blankProduct());
-  const loadedToken = useRef<string | null>(null);
+  const loadedUserId = useRef<string | null>(null);
+  const currentUserId = useRef<string | null>(null);
+  const loadingProducts = useRef(false);
+  const lastProductsLoadedAt = useRef(0);
+  const hiddenAt = useRef<number | null>(null);
   const [pushEnabled, setPushEnabled] = useState(false);
   const [pushBusy, setPushBusy] = useState(false);
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => setSession(data.session));
+    supabase.auth.getSession().then(({ data }) => {
+      currentUserId.current = data.session?.user.id ?? null;
+      setSession(data.session);
+    });
     const { data: listener } = supabase.auth.onAuthStateChange((_event, nextSession) => {
-      setSession(nextSession); setProducts([]); setLoaded(false); setMessage('');
+      const nextUserId = nextSession?.user.id ?? null;
+      if (currentUserId.current !== nextUserId) {
+        currentUserId.current = nextUserId;
+        setProducts([]);
+        setLoaded(false);
+        setMessage('');
+        lastProductsLoadedAt.current = 0;
+      }
+      setSession(nextSession);
     });
     return () => listener.subscription.unsubscribe();
   }, []);
 
   useEffect(() => {
-    const token = session?.access_token;
-    if (token && loadedToken.current !== token) {
-      loadedToken.current = token;
+    const userId = session?.user.id;
+    if (userId && loadedUserId.current !== userId) {
+      loadedUserId.current = userId;
       void loadProducts();
     }
-    if (!token) loadedToken.current = null;
-  }, [session?.access_token]);
+    if (!userId) loadedUserId.current = null;
+  }, [session?.user.id]);
+
+  useEffect(() => {
+    if (!session) return;
+    const refreshAfterLongPause = () => {
+      if (document.visibilityState === 'hidden') {
+        hiddenAt.current = Date.now();
+        return;
+      }
+      const hiddenDuration = hiddenAt.current === null ? 0 : Date.now() - hiddenAt.current;
+      hiddenAt.current = null;
+      const stale = Date.now() - lastProductsLoadedAt.current > 60_000;
+      if ((!loaded || stale) && hiddenDuration > 60_000) void loadProducts();
+    };
+    const refreshWhenOnline = () => { if (document.visibilityState === 'visible') void loadProducts(); };
+    document.addEventListener('visibilitychange', refreshAfterLongPause);
+    window.addEventListener('online', refreshWhenOnline);
+    return () => {
+      document.removeEventListener('visibilitychange', refreshAfterLongPause);
+      window.removeEventListener('online', refreshWhenOnline);
+    };
+  }, [session?.access_token, loaded]);
 
   useEffect(() => {
     if (!session || !('serviceWorker' in navigator) || !('PushManager' in window)) {
@@ -92,11 +128,16 @@ function App() {
   }
 
   async function loadProducts() {
-    if (!session) return;
+    if (!session || loadingProducts.current) return;
+    loadingProducts.current = true;
     setBusy(true); setMessage('');
-    try { setProducts(await request('') as Product[]); setLoaded(true); }
+    try {
+      setProducts(await request('') as Product[]);
+      lastProductsLoadedAt.current = Date.now();
+      setLoaded(true);
+    }
     catch (error) { setMessage(error instanceof Error ? error.message : 'Could not load inventory.'); }
-    finally { setBusy(false); }
+    finally { loadingProducts.current = false; setBusy(false); }
   }
 
   async function signIn(event: FormEvent<HTMLFormElement>) {
