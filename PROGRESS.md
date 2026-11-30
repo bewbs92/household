@@ -18,3 +18,6 @@ Scheduled Web Push reminders (implemented; final database migration and GitHub s
 - Set `VAPID_SUBJECT` to a real contact such as `mailto:<your-email>`; never commit private keys.
 - Push workflow to the repository's default branch, then run it once manually from Actions to confirm delivery.
 - GitHub scheduled jobs may be delayed during high load; scheduled time is approximate.
+
+## Workflow failure fix
+- GitHub Actions log showed `web-push` has no ESM default export. The sender now loads its CommonJS export using `createRequire`; production build passes. Commit and push this change before rerunning the workflow.

@@ -1,7 +1,10 @@
 ﻿import dotenv from 'dotenv';
 import { resolve } from 'node:path';
 import { createClient } from '@supabase/supabase-js';
-import webpush from 'web-push';
+import { createRequire } from 'node:module';
+
+const require = createRequire(import.meta.url);
+const webpush = require('web-push') as typeof import('web-push');
 
 dotenv.config({ path: resolve(process.cwd(), '.env') });
 
