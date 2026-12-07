@@ -1,10 +1,10 @@
-# Food Expiry Tracker
+﻿# Food Expiry Tracker
 
 A private household inventory for tracking grocery and homemade food expiry dates. The application uses a React + TypeScript PWA, a Node.js + Express API, and Supabase Auth/PostgreSQL.
 
 ## Current status
 
-The initial workspace scaffold and Express health endpoint are running. See [PROGRESS.md](PROGRESS.md) for milestone status.
+The private household inventory, PWA, authenticated push subscriptions, and scheduled expiry reminder sender are implemented. See [PROGRESS.md](PROGRESS.md) for migration and deployment steps.
 
 ## Development
 
@@ -20,18 +20,38 @@ To run services in separate terminals, use `npm run dev:server` and `npm run dev
 
 The client includes a web app manifest and service worker. During development, run `npm run dev` and open the Vite URL in a supported browser; over a deployed site, use HTTPS. Use the browser's install option to install Pantrykeeper. The service worker caches the app shell and static assets only. Supabase authentication and inventory requests require a network connection; no private inventory data is cached offline.
 
-## Push reminder setup (subscription foundation)
+## Push reminders
 
-A local VAPID key pair is generated once with `node scripts/generate-vapid.mjs` and stored in the ignored root `.env`; do not regenerate after subscriptions exist. The public key is exposed to the client as `VITE_VAPID_PUBLIC_KEY`, while the private key stays server-side as `VAPID_PRIVATE_KEY`. Apply the migration under `supabase/migrations` before enabling reminders in Settings. Restart the dev server after changing environment variables. Scheduled sending and deduplication processing are a later step; this setup only registers devices and handles incoming push messages.
+A local VAPID key pair is generated once with `node scripts/generate-vapid.mjs` and stored in the ignored root `.env`; do not regenerate after subscriptions exist. The public key is exposed to the client as `VITE_VAPID_PUBLIC_KEY`, while the private key stays server-side as `VAPID_PRIVATE_KEY`.
 
-## Scheduled expiry reminders
+The owner can set a daily reminder time in Settings. The default is 9:00 AM in the account's detected IANA time zone. Supabase Cron checks every five minutes and processes each account once per local calendar day, at or after its chosen time. It sends reminders for active food expiring today through two days ahead, once per device/product/expiry date. Delivery can be a few minutes later than the selected time.
 
-The daily sender runs from `.github/workflows/expiry-reminders.yml` at 02:37 UTC (08:07 Asia/Kolkata). It sends one reminder per active product/device/expiry date when the product expires today through two days from today, and removes expired push subscriptions. GitHub schedule events can be delayed during high load and only run when the workflow is on the repository's default branch.
+## Deploy to Vercel
 
-Before enabling the workflow:
+The repository is configured as one Vercel project: Vercel serves the Vite app and runs the Express API from `api/[...path].ts`. Set the Vercel project root to the repository root and let it use the checked-in `vercel.json`. Connect the Git repository; future pushes to the production branch deploy automatically. No separate API URL is needed because the app calls `/api` on the same domain. Leave `VITE_API_URL` unset in Vercel so the app uses this same-domain API.
 
-1. Apply the new SQL migration in `supabase/migrations` in order.
-2. Add repository Actions secrets: `SUPABASE_URL`, `SUPABASE_SECRET_KEY` (Supabase server-side secret key), `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, and `VAPID_SUBJECT` (a real `mailto:` or HTTPS contact).
-3. Push the workflow to the default branch and use **Actions ? Daily expiry reminders ? Run workflow** for a first run.
+Add these environment variables in the Vercel project settings (Production, and Preview if desired). They are configured once and apply to future deployments:
 
-Private keys belong in GitHub Actions secrets and the ignored local `.env`, never in source control. GitHub Actions free usage depends on account/repository plan and usage; check current [Actions billing](https://docs.github.com/en/billing/concepts/product-billing/github-actions) if the zero-cost target is strict.
+| Variable | Used by | Value |
+| --- | --- | --- |
+| `VITE_SUPABASE_URL` | Client build | Supabase project URL |
+| `VITE_SUPABASE_ANON_KEY` | Client build | Supabase publishable/anon key |
+| `VITE_VAPID_PUBLIC_KEY` | Client build | Public key matching the server's VAPID pair |
+| `SUPABASE_URL` | Server | Same Supabase project URL |
+| `SUPABASE_ANON_KEY` | Server | Supabase publishable/anon key, used to verify signed-in users |
+| `SUPABASE_SECRET_KEY` | Server only | Supabase server-side secret key; never use a `VITE_` prefix |
+| `VAPID_PUBLIC_KEY` | Server | Public key matching the client key |
+| `VAPID_PRIVATE_KEY` | Server only | Private VAPID key; never use a `VITE_` prefix |
+| `VAPID_SUBJECT` | Server | A real `mailto:` or HTTPS contact |
+| `REMINDER_CRON_SECRET` | Server only | A long random value shared with Supabase Vault |
+
+Do not commit these values. If a server-side Supabase key was previously shared in chat or committed, rotate it in Supabase and put the replacement in Vercel. Never expose the replacement in the browser or source code.
+
+## Configure Supabase Cron once
+
+1. Apply `supabase/migrations/20261207000100_add_reminder_preferences.sql` in the Supabase SQL Editor if it has not already been applied.
+2. Enable the `pg_cron`, `pg_net`, and Vault extensions in Supabase.
+3. In Supabase Vault, create `vercel_app_url` with the production Vercel URL (no trailing slash) and `reminder_cron_secret` with exactly the same random value as Vercel's `REMINDER_CRON_SECRET`.
+4. Run `supabase/cron/schedule-expiry-reminders.sql` in the SQL Editor.
+
+The GitHub Actions workflow is now manual-only. Supabase Cron owns the regular schedule, so GitHub Actions does not run every five minutes. Use the workflow's manual dispatch only for troubleshooting.

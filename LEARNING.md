@@ -9,6 +9,8 @@ The React app signs in with Supabase Auth and receives an access token. It sends
 ## Inventory API data flow
 The UI sends JSON to `/api/v1/products`. Express checks the token and validates product fields before a controller makes a Supabase query. Supabase applies the user's RLS policies. `POST` creates (`201`), `PATCH` updates (`200`), and `DELETE` removes (`204`). Invalid input returns `400`, auth failures return `401`, and missing or inaccessible products return `404`.
 
+In local development, Vite proxies `/api` to the Express server. The browser sees a same-origin request to the Vite page, so PATCH and authenticated JSON requests do not need a browser CORS preflight. In production, Vercel serves the client and exposes the Express app through the `/api` function on the same domain, so no separate API URL is required.
+
 ## Expiry calculations
 Product dates are calendar dates, not moments in time. The client formats today's date in the user's local timezone and compares ISO date strings at UTC midnight to get a stable whole-day difference. Active products from today through two days ahead count as expiring soon; past dates count as expired and are excluded from the expiring-soon group.
 
@@ -18,8 +20,18 @@ The web app manifest describes Pantrykeeper's name, icon, colors, and standalone
 ## Web Push subscription flow
 The browser asks for notification permission only after a user action, waits for the service worker, then calls `PushManager.subscribe()` with the public VAPID key. The subscription contains a unique endpoint and encryption keys. The client sends it with its Supabase access token; Express verifies that token and stores the subscription under the signed-in user. The VAPID private key stays on the server. The service worker receives push events and displays notifications. The scheduled sender and its use of the deduplication log are implemented separately.
 
+When the app starts for a signed-in account, it also checks whether this browser already has a local subscription and syncs it to the server. This matters because a browser subscription can survive app restarts while the server row is missing; the server can only send notifications to subscriptions it has stored.
+
 ## Scheduled reminder sender
-The GitHub Actions workflow runs a Node script independently of your computer. The script uses a server-only Supabase secret key to query active products and subscriptions, then `web-push` encrypts and sends each push using the VAPID key pair. Successful deliveries are recorded by subscription, product, and expiry date, so a daily rerun does not send duplicates. The database unique index is a second guard; the workflow concurrency group prevents overlapping runs. Push providers return 404/410 for expired endpoints, which the sender removes. GitHub cron timing is approximate, and actual delivery depends on the browser/device allowing background notifications.
+Supabase Cron calls a protected Vercel API endpoint every five minutes. That endpoint runs the reminder sender, which uses a server-only Supabase secret key to read each account's reminder time and IANA timezone, then checks active products and subscriptions once the account's local time is due. `web-push` encrypts and sends each push using the VAPID key pair. Per-device/product/expiry records prevent duplicate pushes, while a per-account/local-date run record prevents repeat processing. Supabase Cron may have a small delay, so delivery is approximate. Push providers return 404/410 for expired endpoints, which the sender removes. The GitHub Actions workflow is manual-only for troubleshooting.
+
+Reminder preferences live in an RLS-protected table. The authenticated API only reads or writes the signed-in user's row. The browser supplies its IANA timezone when preferences are first loaded; the preferred clock time is stored separately and remains a local wall-clock time.
 
 ## Refreshing after an app resumes
 Installed apps can be suspended by the browser or operating system. The app listens for page visibility, window focus, and network reconnect events, then refreshes inventory when it resumes. A ref-based in-flight guard lets several resume events trigger at once without sending duplicate requests; ordinary dashboard tab changes do not cause a fetch.
+
+## Dashboard summary filters
+The dashboard summary cards are buttons with `aria-pressed` to expose the current selection to assistive technology. Each card selects a local filter over the already-loaded product list; it does not make another API request. The selected metric controls the list, heading, and empty-state message.
+
+## Food categories
+The product form offers a controlled list of food categories. The three most recently chosen categories are kept in browser local storage under the signed-in user's ID and shown in a Recent group. The category itself remains the existing text value in the database, so the dropdown does not require a schema migration.

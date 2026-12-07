@@ -1,26 +1,27 @@
 ﻿# Progress
 
 ## Current focus
-Scheduled Web Push reminders (implemented; final database migration and GitHub secrets pending).
+Per-user scheduled Web Push reminders and Vercel deployment preparation (implementation complete; dashboard setup pending).
 
 ## Completed
 - Installable PWA foundation; user confirmed install and offline app shell.
 - Authenticated push subscription registration/removal; user confirmed this device registered.
 - Service worker displays push payloads and handles notification clicks.
-- Daily sender at `server/src/jobs/send-expiry-reminders.ts`: selects active items expiring today through two days ahead in `APP_TIMEZONE`, sends once per device/product/expiry date, records successful sends, removes subscriptions returning 404/410, and reports failed sends.
-- GitHub Actions workflow runs at 02:37 UTC daily and supports manual dispatch. Concurrency prevents overlapping scheduled/manual runs.
+- Sender at `server/src/jobs/send-expiry-reminders.ts`: checks each account's local reminder time and expiry date, sends once per device/product/expiry date, records successful sends, removes subscriptions returning 404/410, and reports failed sends.
+- Supabase Cron calls the protected Vercel reminder endpoint every five minutes. A per-account, per-local-day run log prevents repeated processing. GitHub Actions is manual-only to avoid frequent runner usage.
+- Settings lets each signed-in user choose a reminder time. The default is 09:00 in the detected browser time zone; preferences are account-scoped and protected with RLS.
 - Added migration to deduplicate reminders per device/product/expiry date.
 - Production build succeeds for server and client.
 
 ## Pending setup
-- Apply `supabase/migrations/20261130000200_dedupe_push_per_device.sql` in Supabase.
-- Add repository Actions secrets: `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, and `VAPID_SUBJECT`.
-- Set `VAPID_SUBJECT` to a real contact such as `mailto:<your-email>`; never commit private keys.
-- Push workflow to the repository's default branch, then run it once manually from Actions to confirm delivery.
-- GitHub scheduled jobs may be delayed during high load; scheduled time is approximate.
+- Apply `supabase/migrations/20261207000100_add_reminder_preferences.sql` in Supabase.
+- Connect the repository to Vercel with the repository root as the project root; configure the listed client and server environment variables once in Vercel.
+- Enable Supabase `pg_cron`, `pg_net`, and Vault; save the production Vercel URL and shared cron secret in Vault, then run `supabase/cron/schedule-expiry-reminders.sql`.
+- Commit and push the changes to the production branch to deploy. Vercel will deploy future pushes automatically.
+- Supabase Cron checks every five minutes. The selected reminder time is approximate and delivery may be a few minutes later.
 
 ## Workflow failure fix
-- GitHub Actions log showed `web-push` has no ESM default export. The sender now loads its CommonJS export using `createRequire`; production build passes. Commit and push this change before rerunning the workflow.
+- GitHub Actions log showed `web-push` has no ESM default export. The sender now loads its CommonJS export using `createRequire`; production build passes.
 ## Scheduled sender verification
 - User confirmed the manual GitHub Actions run completed successfully on `main`.
 - The workflow still shows a Node 20 deprecation warning from checkout/setup-node action versions; it did not prevent the sender from succeeding.
@@ -39,3 +40,23 @@ Scheduled Web Push reminders (implemented; final database migration and GitHub s
 - Auth events now clear inventory only when the signed-in user changes, not on a token refresh for the same user.
 - Initial product loading is keyed to user ID rather than access-token rotation, avoiding a list reset/re-fetch when returning to the app.
 - Client production build succeeds.
+
+## Push subscription reconciliation
+- On sign-in, the client now checks for an existing browser push subscription and posts it to the authenticated API so it is saved in `push_subscriptions` for the current account.
+- This repairs the mismatch where Chrome had a local subscription and Settings showed notifications enabled, but the server had no device subscription to target.
+- Client production build succeeds. Refresh the installed app while signed in, then verify a subscription row before rerunning the GitHub Actions workflow.
+
+## Dashboard simplification
+- Removed the dashboard's All items tab; the Home dashboard now focuses on items expiring soon. Full search and inventory browsing remain under Inventory.
+- Refined dashboard spacing, metric cards, expiry section hierarchy, and product card hover treatment. The layout stays three-column and touch-friendly on mobile, and uses the wider viewport for a compact six-metric row on desktop.
+- Dashboard metric cards are now keyboard-accessible filters for active, expiring, expired, fresh, consumed, and discarded products. The list heading and empty state update to match the selected metric.
+- Replaced corrupted close-button text in the product dialog with the existing SVG close icon; clicking it still dismisses the dialog.
+
+## Food category dropdown
+- Product forms use a fixed list of food categories instead of free-text entry. The three most recently selected categories appear in a Recent group, saved locally per account.
+- Existing category labels on older products remain selectable while editing those products, so this UI change does not rewrite stored inventory data.
+
+## Product edit CORS preflight
+- Made the API's allowed CORS methods explicit, including `PATCH`, and allowed the authorization/content-type headers used by the client.
+- A local OPTIONS preflight check returns PATCH in `Access-Control-Allow-Methods`; restart the API process so the updated configuration is active.
+- Development client requests use Vite's same-origin `/api` proxy to the local server, avoiding browser CORS preflights during local editing. Vercel serves the API under the same domain in production, so leave `VITE_API_URL` unset there.
