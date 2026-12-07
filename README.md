@@ -28,7 +28,7 @@ The owner can set a daily reminder time in Settings. The default is 9:00 AM in t
 
 ## Deploy to Vercel
 
-The repository is configured as one Vercel project: Vercel serves the Vite app and runs the Express API from `api/[...path].ts`. Set the Vercel project root to the repository root and let it use the checked-in `vercel.json`. Connect the Git repository; future pushes to the production branch deploy automatically. No separate API URL is needed because the app calls `/api` on the same domain. Leave `VITE_API_URL` unset in Vercel so the app uses this same-domain API.
+The repository is configured as one Vercel project: Vercel serves the Vite app and runs the Express API from `api/[...path].ts`. Set the Vercel project root to the repository root and let it use the checked-in `vercel.json`. Connect the Git repository; future pushes to the production branch deploy automatically. No separate API URL is needed because the app calls `/api` on the same domain. Leave `VITE_API_URL` unset in Vercel so the app uses this same-domain API. The client uses in-page navigation, so the config does not need a catch-all rewrite that could intercept API POST requests.
 
 Add these environment variables in the Vercel project settings (Production, and Preview if desired). They are configured once and apply to future deployments:
 
