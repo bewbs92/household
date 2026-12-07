@@ -19,7 +19,7 @@ Per-user scheduled Web Push reminders and Vercel deployment preparation (impleme
 - Enable Supabase `pg_cron`, `pg_net`, and Vault; save the production Vercel URL and shared cron secret in Vault, then run `supabase/cron/schedule-expiry-reminders.sql`.
 - Commit and push the changes to the production branch to deploy. Vercel will deploy future pushes automatically.
 - Supabase Cron checks every five minutes. The selected reminder time is approximate and delivery may be a few minutes later.
-- The first Supabase Cron request returned HTTP 405. Removed the Vercel SPA catch-all rewrite so it cannot route API POSTs to `index.html`; push this config change and wait for Vercel to redeploy before checking the next scheduled request.
+- Deployment troubleshooting: removed the Vercel SPA catch-all rewrite after a scheduled POST returned 405. Vercel runtime logs then showed `ERR_REQUIRE_ESM` because the API entry tried to require the ESM Express app; the entry now dynamically imports the app. Push the handler/config changes and verify the API before relying on the schedule.
 
 ## Workflow failure fix
 - GitHub Actions log showed `web-push` has no ESM default export. The sender now loads its CommonJS export using `createRequire`; production build passes.
