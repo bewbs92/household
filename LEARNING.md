@@ -13,7 +13,7 @@ In local development, Vite proxies `/api` to the Express server. The browser see
 
 The Vite client uses in-page state navigation and does not need a catch-all SPA rewrite. A catch-all rewrite to `index.html` can intercept API POST routes on Vercel, so the deployment config leaves it out and lets the `/api` function handle API requests.
 
-The Vercel function entry dynamically imports the Express app inside the request handler. This keeps Vercel's CommonJS function wrapper from calling `require()` on the server workspace's ES module.
+The Vercel function entry dynamically imports the Express app inside the request handler. This keeps Vercel's CommonJS function wrapper from calling `require()` on the server workspace's ES module. `web-push` v4 is also ESM and exposes named functions rather than a default export; the sender uses those named exports. The reminder module loads only after the protected cron endpoint authenticates its request, so ordinary API startup does not depend on VAPID or scheduler secrets.
 
 ## Expiry calculations
 Product dates are calendar dates, not moments in time. The client formats today's date in the user's local timezone and compares ISO date strings at UTC midnight to get a stable whole-day difference. Active products from today through two days ahead count as expiring soon; past dates count as expired and are excluded from the expiring-soon group.

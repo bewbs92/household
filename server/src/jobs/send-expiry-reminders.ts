@@ -1,11 +1,8 @@
 import dotenv from 'dotenv';
 import { resolve } from 'node:path';
 import { createClient } from '@supabase/supabase-js';
-import { createRequire } from 'node:module';
+import { sendNotification, setVapidDetails } from 'web-push';
 import { fileURLToPath } from 'node:url';
-
-const require = createRequire(import.meta.url);
-const webpush = require('web-push') as typeof import('web-push');
 
 dotenv.config({ path: resolve(process.cwd(), '.env') });
 
@@ -20,7 +17,7 @@ if (!supabaseUrl || !supabaseSecretKey || !vapidPublicKey || !vapidPrivateKey ||
   throw new Error('Set SUPABASE_URL, SUPABASE_SECRET_KEY, VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, and VAPID_SUBJECT.');
 }
 
-webpush.setVapidDetails(vapidSubject, vapidPublicKey, vapidPrivateKey);
+setVapidDetails(vapidSubject, vapidPublicKey, vapidPrivateKey);
 const supabase = createClient(supabaseUrl, supabaseSecretKey, {
   auth: { autoRefreshToken: false, persistSession: false, detectSessionInUrl: false },
 });
@@ -103,7 +100,7 @@ async function sendRemindersForUser(userId: string, today: string): Promise<Coun
       });
 
       try {
-        await webpush.sendNotification(pushSubscription, payload, { TTL: 60 * 60 * 24, urgency: daysToExpiry === 0 ? 'high' : 'normal' });
+        await sendNotification(pushSubscription, payload, { TTL: 60 * 60 * 24, urgency: daysToExpiry === 0 ? 'high' : 'normal' });
         const { error: logError } = await supabase.from('push_notification_log').insert({
           user_id: product.user_id,
           product_id: product.id,

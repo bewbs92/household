@@ -1,6 +1,5 @@
 import { timingSafeEqual } from 'node:crypto';
 import { Router } from 'express';
-import { sendExpiryReminders } from '../jobs/send-expiry-reminders.js';
 
 export const internalRemindersRouter = Router();
 
@@ -20,6 +19,7 @@ internalRemindersRouter.post('/run-reminders', async (request, response, next) =
   }
 
   try {
+    const { sendExpiryReminders } = await import('../jobs/send-expiry-reminders.js');
     const result = await sendExpiryReminders();
     response.status(result.failed > 0 ? 503 : 200).json({ data: result });
   } catch (error) { next(error); }

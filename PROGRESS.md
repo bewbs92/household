@@ -19,10 +19,10 @@ Per-user scheduled Web Push reminders and Vercel deployment preparation (impleme
 - Enable Supabase `pg_cron`, `pg_net`, and Vault; save the production Vercel URL and shared cron secret in Vault, then run `supabase/cron/schedule-expiry-reminders.sql`.
 - Commit and push the changes to the production branch to deploy. Vercel will deploy future pushes automatically.
 - Supabase Cron checks every five minutes. The selected reminder time is approximate and delivery may be a few minutes later.
-- Deployment troubleshooting: removed the Vercel SPA catch-all rewrite after a scheduled POST returned 405. Vercel runtime logs then showed `ERR_REQUIRE_ESM` because the API entry tried to require the ESM Express app; the entry now dynamically imports the app. Push the handler/config changes and verify the API before relying on the schedule.
+- Deployment troubleshooting: removed the Vercel SPA catch-all rewrite after a scheduled POST returned 405. Runtime logs identified CommonJS `require()` calls against ESM modules; the API entry now dynamically imports the Express app, and the sender uses `web-push` v4 named ESM imports. The reminder sender is loaded only when the protected cron route runs, so missing reminder-only values do not stop the regular API from starting. Push these fixes and verify the API and cron response.
 
 ## Workflow failure fix
-- GitHub Actions log showed `web-push` has no ESM default export. The sender now loads its CommonJS export using `createRequire`; production build passes.
+- GitHub Actions log showed `web-push` has no ESM default export. The sender now calls its named ESM exports; the server build passes.
 ## Scheduled sender verification
 - User confirmed the manual GitHub Actions run completed successfully on `main`.
 - The workflow still shows a Node 20 deprecation warning from checkout/setup-node action versions; it did not prevent the sender from succeeding.
