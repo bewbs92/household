@@ -11,7 +11,7 @@ The UI sends JSON to `/api/v1/products`. Express checks the token and validates 
 
 In local development, Vite proxies `/api` to the Express server. The browser sees a same-origin request to the Vite page, so PATCH and authenticated JSON requests do not need a browser CORS preflight. In production, Vercel serves the client and exposes the Express app through the `/api` function on the same domain, so no separate API URL is required.
 
-The Vite client uses in-page state navigation and does not need a catch-all SPA rewrite. A catch-all rewrite to `index.html` can intercept API POST routes on Vercel, so the deployment config leaves it out and lets API functions handle API requests. The scheduled reminder endpoint has its own explicit Vercel function because the wildcard API function did not match that nested path in production.
+The Vite client uses in-page state navigation and does not need a catch-all SPA rewrite. A catch-all rewrite to `index.html` can intercept API POST routes on Vercel, so the deployment config leaves it out and lets API functions handle API requests. Nested API paths have explicit Vercel functions because the wildcard API function did not match deeper paths in production.
 
 The Vercel function entry dynamically imports the Express app inside the request handler. This keeps Vercel's CommonJS function wrapper from calling `require()` on the server workspace's ES module. `web-push` v4 is also ESM and exposes named functions rather than a default export; the sender uses those named exports. The reminder module loads only after the protected cron endpoint authenticates its request, so ordinary API startup does not depend on VAPID or scheduler secrets.
 
