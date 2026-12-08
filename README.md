@@ -4,7 +4,7 @@ A private household inventory for tracking grocery and homemade food expiry date
 
 ## Current status
 
-The private household inventory, PWA, authenticated push subscriptions, and scheduled expiry reminder sender are implemented. Product submissions show a CSS loading spinner while saving. See [PROGRESS.md](PROGRESS.md) for migration and deployment steps.
+The private household inventory, PWA, authenticated push subscriptions, and scheduled expiry reminder sender are implemented. Product submissions show a CSS loading spinner while saving; Settings reports push support or setup errors on the current device. See [PROGRESS.md](PROGRESS.md) for migration and deployment steps.
 
 ## Development
 

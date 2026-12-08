@@ -11,6 +11,7 @@ Per-user scheduled Web Push reminders and Vercel deployment preparation (impleme
 - Supabase Cron calls the protected Vercel reminder endpoint every five minutes. A per-account, per-local-day run log prevents repeated processing. GitHub Actions is manual-only to avoid frequent runner usage.
 - Settings lets each signed-in user choose a reminder time. The default is 09:00 in the detected browser time zone; preferences are account-scoped and protected with RLS.
 - Product form now uses a CSS spinner and plain “Saving...” text while an item is being submitted, avoiding a malformed loading glyph.
+- Push setup checks Web Push support before waiting for a service worker, requests permission from the button action, times out if the worker never starts, and displays the result in Settings for APK/browser troubleshooting.
 - Added migration to deduplicate reminders per device/product/expiry date.
 - Production build succeeds for server and client.
 
