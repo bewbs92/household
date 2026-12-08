@@ -10,6 +10,7 @@ Per-user scheduled Web Push reminders and Vercel deployment preparation (impleme
 - Sender at `server/src/jobs/send-expiry-reminders.ts`: checks each account's local reminder time and expiry date, sends once per device/product/expiry date, records successful sends, removes subscriptions returning 404/410, and reports failed sends.
 - Supabase Cron calls the protected Vercel reminder endpoint every five minutes. A per-account, per-local-day run log prevents repeated processing. GitHub Actions is manual-only to avoid frequent runner usage.
 - Settings lets each signed-in user choose a reminder time. The default is 09:00 in the detected browser time zone; preferences are account-scoped and protected with RLS.
+- Product form now uses a CSS spinner and plain “Saving...” text while an item is being submitted, avoiding a malformed loading glyph.
 - Added migration to deduplicate reminders per device/product/expiry date.
 - Production build succeeds for server and client.
 

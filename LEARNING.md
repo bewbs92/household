@@ -15,6 +15,8 @@ The Vite client uses in-page state navigation and does not need a catch-all SPA 
 
 The Vercel function entry dynamically imports the Express app inside the request handler. This keeps Vercel's CommonJS function wrapper from calling `require()` on the server workspace's ES module. `web-push` v4 is also ESM and exposes named functions rather than a default export; the sender uses those named exports. The reminder module loads only after the protected cron endpoint authenticates its request, so ordinary API startup does not depend on VAPID or scheduler secrets.
 
+For action feedback, a small CSS spinner avoids relying on a special text glyph that can display as a broken character in some environments.
+
 ## Expiry calculations
 Product dates are calendar dates, not moments in time. The client formats today's date in the user's local timezone and compares ISO date strings at UTC midnight to get a stable whole-day difference. Active products from today through two days ahead count as expiring soon; past dates count as expired and are excluded from the expiring-soon group.
 
