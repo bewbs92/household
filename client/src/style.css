@@ -62,12 +62,14 @@ button.secondary { background: #eef2ed !important; color: #395344 !important; }
 .item-actions>div button { min-height: 36px !important; padding: 0 9px; border: 0 !important; border-radius: 6px !important; background: white !important; color: #354c3d !important; text-align: left; font-size: 12px; font-weight: 550 !important; }
 .item-actions>div button:hover { background: #f3f6f1 !important; }.item-actions>div .delete-action { color: #a24740 !important; }
 .message { display: flex; justify-content: center; gap: 8px; color: #9a5148; font-size: 13px; }
+.app-notice { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 14px 0 -20px; padding: 10px 12px; border: 1px solid #dce8da; border-radius: 12px; background: #fff; color: #395344; font-size: 13px; line-height: 1.4; }
+.notice-dismiss { display: grid; flex: 0 0 32px; place-items: center; width: 32px; min-height: 32px !important; padding: 0; border-radius: 50% !important; background: transparent !important; color: #647369 !important; }
 .bottom-nav { position: fixed; z-index: 4; right: 0; bottom: 0; left: 0; display: flex; justify-content: center; gap: min(12vw,72px); padding: 8px 12px max(8px, env(safe-area-inset-bottom)); border-top: 1px solid #e5eae3; background: #ffffffed; backdrop-filter: blur(12px); }
 .bottom-nav button { display: grid; justify-items: center; gap: 2px; min-width: 62px; min-height: 48px; padding: 2px; border: 0; background: transparent; color: #839087; font-size: 10px; }
 .bottom-nav button span { font-size: 20px; line-height: 1; }.bottom-nav button.active { color: #315d43; font-weight: 700; }
 .settings .secondary { width: 100%; margin-top: 20px; }
-.modal-backdrop { position: fixed; z-index: 10; inset: 0; display: grid; align-items: end; justify-items: center; padding: 12px; background: #18261f66; }
-.modal { width: min(100%, 540px); max-height: min(92vh, 800px); overflow-y: auto; padding: 22px; border-radius: 20px 20px 14px 14px; background: #fbfcfa; box-shadow: 0 18px 60px #17271f40; }
+.modal-backdrop { position: fixed; z-index: 10; inset: 0; display: grid; align-items: end; justify-items: center; padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom)); background: #18261f66; }
+.modal { width: min(100%, 540px); max-height: min(92dvh, 800px); overflow-y: auto; overscroll-behavior: contain; padding: 22px; border-radius: 20px 20px 14px 14px; background: #fbfcfa; box-shadow: 0 18px 60px #17271f40; }
 .modal-heading { display: flex; align-items: center; justify-content: space-between; }
 .modal-heading .icon-button { margin: 0; font-size: 24px; }.modal form { margin-top: 18px; }.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }.optional { color: #8a958d; font-weight: 400; }
 @media (min-width: 700px) { .shell { padding-top: 28px; }.welcome { margin-top: 56px; }.modal-backdrop { align-items: center; }.modal { border-radius: 20px; } }
@@ -77,10 +79,14 @@ button.secondary { background: #eef2ed !important; color: #395344 !important; }
 .back-button { display: inline-flex; align-items: center; gap: 4px; min-height: 36px !important; padding: 0 10px; border: 0 !important; border-radius: 18px !important; background: #e8eee5 !important; color: #49634f !important; font-size: 12px; }
 .bottom-nav button svg { display: block; }
 .filters select { flex: 0 0 auto; width: auto; min-height: 34px; padding: 0 28px 0 11px; border-radius: 20px; font-size: 12px; }
+.filters button, .filters select { min-height: 44px !important; }
 .product-card { align-items: flex-start; }
 .product-main { width: 100%; overflow: hidden; }
 .product-title, .product-sub { max-width: 100%; overflow-wrap: anywhere; }
+.product-expiry { color: #68786e; font-size: 12px; }
 .item-actions { flex: 0 0 auto; }
+.item-actions summary { display: grid; width: 44px; min-height: 44px; place-items: center; padding: 0; border-radius: 10px; }
+.item-actions summary:focus-visible { outline: 3px solid #64927555; outline-offset: 2px; }
 .item-actions summary svg { display: block; }
 .dashboard-tabs { display: flex; gap: 8px; margin: 30px 0 14px; border-bottom: 1px solid #e0e7de; }
 .dashboard-tabs button { display: inline-flex; align-items: center; gap: 8px; min-height: 42px !important; padding: 0 12px; border: 0 !important; border-bottom: 2px solid transparent !important; border-radius: 0 !important; background: transparent !important; color: #78867d !important; font-size: 13px; font-weight: 600 !important; }
@@ -102,6 +108,7 @@ button.secondary { background: #eef2ed !important; color: #395344 !important; }
 .reminder-setting .reminder-load-message { margin-top: 8px; color: #9a5148; }
 .reminder-setting input[type="time"] { width: 150px; min-height: 40px; margin-top: 10px; }
 .reminder-setting button { flex: 0 0 auto; min-width: 105px; padding: 0 14px; }
+.modal form > button { position: sticky; bottom: 0; z-index: 1; box-shadow: 0 -8px 0 #fbfcfa; }
 
 /* Give the dashboard room to breathe on wider screens while keeping the compact mobile layout. */
 .section-heading { display: flex; align-items: center; gap: 9px; margin: 30px 0 14px; font-size: 19px; }

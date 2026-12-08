@@ -19,6 +19,8 @@ For action feedback, a small CSS spinner avoids relying on a special text glyph 
 
 On mobile app wrappers, check Web Push support before awaiting `navigator.serviceWorker.ready`; otherwise an unsupported or unstarted service worker can make the enable action appear stuck. Show errors in the UI and bound the readiness wait so the user gets a useful next step.
 
+For mobile entry forms, focus the first field, preserve a useful recent selection, keep the submit action reachable while scrolling, and provide both relative expiry wording and the actual date. Visible, dismissible save notices help users distinguish a completed save from a slow request.
+
 ## Expiry calculations
 Product dates are calendar dates, not moments in time. The client formats today's date in the user's local timezone and compares ISO date strings at UTC midnight to get a stable whole-day difference. Active products from today through two days ahead count as expiring soon; past dates count as expired and are excluded from the expiring-soon group.
 

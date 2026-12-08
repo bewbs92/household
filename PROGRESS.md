@@ -12,6 +12,7 @@ Per-user scheduled Web Push reminders and Vercel deployment preparation (impleme
 - Settings lets each signed-in user choose a reminder time. The default is 09:00 in the detected browser time zone; preferences are account-scoped and protected with RLS.
 - Product form now uses a CSS spinner and plain “Saving...” text while an item is being submitted, avoiding a malformed loading glyph.
 - Push setup checks Web Push support before waiting for a service worker, requests permission from the button action, times out if the worker never starts, and displays the result in Settings for APK/browser troubleshooting.
+- UX update: add form focuses the food name, defaults to the most recent category, and keeps its save action visible in the mobile sheet. Product cards pair relative expiry wording with the calendar date; app notices confirm success and surface errors. Filter and item-action targets are larger on touch screens.
 - Added migration to deduplicate reminders per device/product/expiry date.
 - Production build succeeds for server and client.
 
