@@ -45,3 +45,9 @@ The dashboard summary cards are buttons with `aria-pressed` to expose the curren
 
 ## Food categories
 The product form offers a controlled list of food categories. The three most recently chosen categories are kept in browser local storage under the signed-in user's ID and shown in a Recent group. The category itself remains the existing text value in the database, so the dropdown does not require a schema migration.
+
+## AI recipe suggestions and cooking history
+The browser sends only the meal category and the signed-in user's bearer token. The server uses that token to read the caller's pantry under Supabase RLS, excludes inactive, expired, and empty items, and sends the allowed product IDs, expiry dates, amounts, and units to OpenAI. The API key stays in the server environment. OpenAI's structured JSON response is not trusted by itself: the server checks that every ingredient ID belongs to the available pantry and that each requested amount and unit matches current inventory before returning it. Cooking history stores a snapshot so a recipe remains readable after pantry records change. Each user's history and preference row is isolated by RLS. Marking a recipe cooked only records history; it does not automatically change pantry stock.
+
+## Product quantity units
+Product quantities store a numeric amount and a unit (`g`, `ml`, or `pcs`). Existing gram values migrate to amount plus `g`. The legacy grams column remains synchronized for gram records and is null for millilitre/piece records, so older API clients cannot mistake a count for a mass. Recipe generation does not convert units; the server checks the AI output against the inventory unit and amount.

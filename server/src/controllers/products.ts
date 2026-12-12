@@ -14,10 +14,12 @@ export async function listProducts(request: Request, response: Response, next: N
 
 export async function createProduct(request: Request, response: Response, next: NextFunction) {
   try {
-    const { name, category, quantity_grams, purchase_date, expiry_date, notes } = request.body;
+    const { name, category, purchase_date, expiry_date, notes } = request.body;
+    const quantityAmount = request.body.quantity_amount ?? request.body.quantity_grams;
+    const quantityUnit = request.body.quantity_unit ?? 'g';
     const { data, error } = await request.userSupabase!
       .from('products')
-      .insert({ name: name.trim(), category: category.trim(), quantity_grams, purchase_date, expiry_date, notes: notes ?? null, user_id: request.user!.id })
+      .insert({ name: name.trim(), category: category.trim(), quantity_amount: quantityAmount, quantity_unit: quantityUnit, quantity_grams: quantityUnit === 'g' ? quantityAmount : null, purchase_date, expiry_date, notes: notes ?? null, user_id: request.user!.id })
       .select('*').single();
     if (error) return next(error);
     response.status(201).json({ data });
@@ -26,8 +28,17 @@ export async function createProduct(request: Request, response: Response, next: 
 
 export async function updateProduct(request: Request, response: Response, next: NextFunction) {
   try {
-    const { name, category, quantity_grams, purchase_date, expiry_date, notes, status } = request.body;
-    const updates = Object.fromEntries(Object.entries({ name, category, quantity_grams, purchase_date, expiry_date, notes, status }).filter(([, value]) => value !== undefined));
+    const { name, category, purchase_date, expiry_date, notes, status } = request.body;
+    const updates = Object.fromEntries(Object.entries({ name, category, purchase_date, expiry_date, notes, status }).filter(([, value]) => value !== undefined)) as Record<string, unknown>;
+    if (request.body.quantity_amount !== undefined) {
+      updates.quantity_amount = request.body.quantity_amount;
+      updates.quantity_unit = request.body.quantity_unit;
+      updates.quantity_grams = request.body.quantity_unit === 'g' ? request.body.quantity_amount : null;
+    } else if (request.body.quantity_grams !== undefined) {
+      updates.quantity_amount = request.body.quantity_grams;
+      updates.quantity_unit = 'g';
+      updates.quantity_grams = request.body.quantity_grams;
+    }
     if (typeof updates.name === 'string') updates.name = updates.name.trim();
     if (typeof updates.category === 'string') updates.category = updates.category.trim();
     const { data, error } = await request.userSupabase!

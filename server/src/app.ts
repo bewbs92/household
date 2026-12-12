@@ -6,6 +6,7 @@ import { pushSubscriptionsRouter } from './routes/push-subscriptions.js';
 import { healthRouter } from './routes/health.js';
 import { notificationPreferencesRouter } from './routes/notification-preferences.js';
 import { internalRemindersRouter } from './routes/internal-reminders.js';
+import { recipesRouter } from './routes/recipes.js';
 import { notFoundHandler } from './middleware/not-found.js';
 import { errorHandler } from './middleware/error-handler.js';
 
@@ -22,6 +23,7 @@ app.use('/api/v1', apiRouter);
 app.use('/api/v1/products', productsRouter);
 app.use('/api/v1/push/subscriptions', pushSubscriptionsRouter);
 app.use('/api/v1/notification-preferences', notificationPreferencesRouter);
+app.use('/api/v1/recipes', recipesRouter);
 app.use('/api/internal', internalRemindersRouter);
 app.use(notFoundHandler);
 app.use(errorHandler);

@@ -1,7 +1,7 @@
 ﻿# Progress
 
 ## Current focus
-Per-user scheduled Web Push reminders and Vercel deployment preparation (implementation complete; dashboard setup pending).
+AI-powered meal suggestions and cooked-recipe history (implementation complete; Supabase migration and OpenAI key setup pending).
 
 ## Completed
 - Installable PWA foundation; user confirmed install and offline app shell.
@@ -64,3 +64,15 @@ Per-user scheduled Web Push reminders and Vercel deployment preparation (impleme
 - Made the API's allowed CORS methods explicit, including `PATCH`, and allowed the authorization/content-type headers used by the client.
 - A local OPTIONS preflight check returns PATCH in `Access-Control-Allow-Methods`; restart the API process so the updated configuration is active.
 - Development client requests use Vite's same-origin `/api` proxy to the local server, avoiding browser CORS preflights during local editing. Vercel serves the API under the same domain in production, so leave `VITE_API_URL` unset there.
+
+## Suggest Food
+- Added a meal picker for Breakfast, Lunch, Dinner, and Snacks and recipe cards with cuisine, timings, measured ingredient quantities, and cooking steps.
+- The authenticated server reads the current user's active, non-expired pantry items and requests strict structured JSON from OpenAI. Each suggestion is checked against the user's real product IDs and available quantities; invalid suggestions are omitted.
+- Added “I Cooked This” with optional rating, feedback, and modifications, plus a Cooked tab for saved recipe snapshots.
+- Added RLS-protected cooked-recipe and future preference tables. No AI personalization or pantry quantity deduction is performed.
+- Pending: apply `supabase/migrations/20261211000100_add_cooked_recipes.sql`, set server-side `OPENAI_API_KEY` locally and in Vercel, then deploy.
+
+## Quantity units
+- Product add/edit now accepts an amount with `g`, `ml`, or `pcs`; old records are preserved as grams.
+- The API accepts both the new amount/unit pair and legacy grams requests. Recipe suggestions and cooked-recipe snapshots retain the tracked unit and are checked against current inventory amount and unit.
+- Pending: apply `supabase/migrations/20261212000100_add_product_quantity_units.sql` in Supabase, then rebuild/redeploy.

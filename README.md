@@ -26,6 +26,16 @@ A local VAPID key pair is generated once with `node scripts/generate-vapid.mjs` 
 
 The owner can set a daily reminder time in Settings. The default is 9:00 AM in the account's detected IANA time zone. Supabase Cron checks every five minutes and processes each account once per local calendar day, at or after its chosen time. It sends reminders for active food expiring today through two days ahead, once per device/product/expiry date. Delivery can be a few minutes later than the selected time.
 
+## Suggest Food and cooked recipes
+
+Apply `supabase/migrations/20261211000100_add_cooked_recipes.sql` in the Supabase SQL Editor before using recipe history. Add `OPENAI_API_KEY` to the root `.env` for local development and to the Vercel project's server environment variables for production. Keep it server-side: do not name it `VITE_OPENAI_API_KEY` or put it in client code. `OPENAI_MODEL` is optional and defaults to `gpt-4.1-mini`.
+
+The signed-in client sends the selected meal category to the authenticated Express API. The server reads only that user's active, non-expired products, sends product IDs and available amounts with their recorded units to OpenAI's structured-output API, then checks every returned product ID, unit, and required amount against inventory before returning recipes. Suggestions contain no assumed staples. Marking a recipe cooked saves a snapshot and optional rating, feedback, and modifications; it does not subtract pantry quantities. Cooked recipe rows and future preference fields are protected by Supabase row-level security.
+
+## Product quantity units
+
+The add/edit form supports grams (`g`), millilitres (`ml`), and pieces (`pcs`). Existing quantities are migrated as grams. Apply `supabase/migrations/20261212000100_add_product_quantity_units.sql` in the Supabase SQL Editor before deploying this version. New APIs store the amount and unit separately; a legacy grams field remains synchronized for older clients. Recipe suggestions retain the item's recorded unit and never convert between units.
+
 ## Deploy to Vercel
 
 The repository is configured as one Vercel project: Vercel serves the Vite app and runs the Express API from `api/[...path].ts`. Explicit functions under `api/v1/` and `api/internal/` cover nested product, preferences, push subscription, and scheduled reminder routes. Set the Vercel project root to the repository root and let it use the checked-in `vercel.json`. Connect the Git repository; future pushes to the production branch deploy automatically. No separate API URL is needed because the app calls `/api` on the same domain. Leave `VITE_API_URL` unset in Vercel so the app uses this same-domain API. The client uses in-page navigation, so the config does not need a catch-all rewrite that could intercept API POST requests.
