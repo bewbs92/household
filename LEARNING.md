@@ -51,3 +51,8 @@ The browser sends only the meal category and the signed-in user's bearer token. 
 
 ## Product quantity units
 Product quantities store a numeric amount and a unit (`g`, `ml`, or `pcs`). Existing gram values migrate to amount plus `g`. The legacy grams column remains synchronized for gram records and is null for millilitre/piece records, so older API clients cannot mistake a count for a mass. Recipe generation does not convert units; the server checks the AI output against the inventory unit and amount.
+
+## Recipe types and variety
+Structured recipe output requires a truthful `recipe_type`: `indian`, `international`, or `quick_easy`. The prompt requests one adult serving, distinct recipes, and independent inventory checks because only one recipe will be chosen. Existing server-side ownership, expiry, amount, unit, and product ID validation still applies after generation; the type is validated too.
+
+Recipe requests include a selected serving count from one through four and a dietary preference. For vegetarian requests the server filters obvious meat, seafood, fish, and egg inventory entries before sending the context to the model, and also instructs it not to add those ingredients. Quantity validation still checks every generated amount against the remaining eligible inventory.

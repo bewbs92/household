@@ -76,3 +76,9 @@ AI-powered meal suggestions and cooked-recipe history (implementation complete; 
 - Product add/edit now accepts an amount with `g`, `ml`, or `pcs`; old records are preserved as grams.
 - The API accepts both the new amount/unit pair and legacy grams requests. Recipe suggestions and cooked-recipe snapshots retain the tracked unit and are checked against current inventory amount and unit.
 - Pending: apply `supabase/migrations/20261212000100_add_product_quantity_units.sql` in Supabase, then rebuild/redeploy.
+
+## Recipe variety
+- Recipe output now requires an `indian`, `international`, or `quick_easy` type, shown as a label on each suggestion card.
+- Prompt asks for three meaningfully different one-adult-serving recipes, each evaluated independently against the full inventory, with practical substitutions explained in `availability_note`.
+- Existing model, token limit, inventory, expiry, amount, unit, and product ID checks are unchanged. Client and server builds succeed.
+- Added 1–4 serving selection and Vegetarian/Non-vegetarian radios. The server applies the selected serving count in the prompt and excludes meat, seafood, fish, and eggs from vegetarian generation context; recipe cards show the serving count and selection.

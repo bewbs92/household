@@ -1,8 +1,11 @@
 import { useEffect, useState } from 'react';
 
 export type MealCategory = 'Breakfast' | 'Lunch' | 'Dinner' | 'Snacks';
+type RecipeType = 'indian' | 'international' | 'quick_easy';
+type DietaryPreference = 'vegetarian' | 'non_vegetarian';
 export type RecipeIngredient = { product_id: string; name: string; category: string; quantity_amount: number; quantity_unit: 'g' | 'ml' | 'pcs' };
 export type Recipe = {
+  recipe_type: RecipeType;
   name: string;
   description: string;
   cuisine: string;
@@ -11,7 +14,7 @@ export type Recipe = {
   ingredients: RecipeIngredient[];
   instructions: string[];
 };
-type SuggestionResponse = { meal_category: MealCategory; recipes: Recipe[]; availability_note: string };
+type SuggestionResponse = { meal_category: MealCategory; servings: number; dietary_preference: DietaryPreference; recipes: Recipe[]; availability_note: string };
 type CookedRecipe = {
   id: string;
   recipe_name: string;
@@ -29,6 +32,11 @@ type CookedRecipe = {
 };
 
 const mealCategories: MealCategory[] = ['Breakfast', 'Lunch', 'Dinner', 'Snacks'];
+const recipeTypeLabels: Record<RecipeType, string> = {
+  indian: 'Indian',
+  international: 'International',
+  quick_easy: 'Quick & Easy',
+};
 
 async function apiRequest<T>(path: string, accessToken: string, init: RequestInit = {}): Promise<T> {
   const response = await fetch(`/api/v1/recipes${path}`, {
@@ -37,11 +45,16 @@ async function apiRequest<T>(path: string, accessToken: string, init: RequestIni
   });
   const body = await response.json().catch(() => null);
   if (!response.ok) throw new Error(body?.error?.message ?? 'Could not complete the recipe request.');
+  if (body?.debug?.openai_request_body) {
+    console.log('[OpenAI] Outbound request payload (local development):', body.debug.openai_request_body);
+  }
   return body.data as T;
 }
 
 export function SuggestFoodModal({ open, accessToken, onClose }: { open: boolean; accessToken: string; onClose: () => void }) {
   const [mealCategory, setMealCategory] = useState<MealCategory>('Breakfast');
+  const [servings, setServings] = useState(1);
+  const [dietaryPreference, setDietaryPreference] = useState<DietaryPreference>('vegetarian');
   const [suggesting, setSuggesting] = useState(false);
   const [savingId, setSavingId] = useState<string | null>(null);
   const [result, setResult] = useState<SuggestionResponse | null>(null);
@@ -61,7 +74,7 @@ export function SuggestFoodModal({ open, accessToken, onClose }: { open: boolean
   async function suggest() {
     setSuggesting(true); setError(''); setResult(null); setSaved({}); setRatings({}); setFeedback({}); setModifications({});
     try {
-      setResult(await apiRequest<SuggestionResponse>('/suggest', accessToken, { method: 'POST', body: JSON.stringify({ meal_category: mealCategory }) }));
+      setResult(await apiRequest<SuggestionResponse>('/suggest', accessToken, { method: 'POST', body: JSON.stringify({ meal_category: mealCategory, servings, dietary_preference: dietaryPreference }) }));
     } catch (cause) { setError(cause instanceof Error ? cause.message : 'Could not suggest recipes.'); }
     finally { setSuggesting(false); }
   }
@@ -91,6 +104,10 @@ export function SuggestFoodModal({ open, accessToken, onClose }: { open: boolean
       {!result && <>
         <p className="intro">Choose a meal and get ideas using food you have on hand.</p>
         <div className="meal-options" role="group" aria-label="Meal category">{mealCategories.map(category => <button key={category} type="button" aria-pressed={mealCategory === category} className={mealCategory === category ? 'selected' : ''} onClick={() => setMealCategory(category)}>{category}</button>)}</div>
+        <div className="recipe-preferences">
+          <label>Servings<select value={servings} onChange={event => setServings(Number(event.target.value))}><option value={1}>1 person</option><option value={2}>2 people</option><option value={3}>3 people</option><option value={4}>4 people</option></select></label>
+          <fieldset className="diet-options"><legend>Preference</legend><label><input type="radio" name="dietary-preference" value="vegetarian" checked={dietaryPreference === 'vegetarian'} onChange={() => setDietaryPreference('vegetarian')} /> Vegetarian</label><label><input type="radio" name="dietary-preference" value="non_vegetarian" checked={dietaryPreference === 'non_vegetarian'} onChange={() => setDietaryPreference('non_vegetarian')} /> Non-vegetarian</label></fieldset>
+        </div>
         <button type="button" className="suggest-submit" disabled={suggesting} onClick={suggest}>{suggesting && <span className="loading-spinner" aria-hidden="true" />}{suggesting ? 'Finding recipes…' : 'Suggest Meal'}</button>
       </>}
       {error && <p className="recipe-error" role="alert">{error}</p>}
@@ -99,7 +116,7 @@ export function SuggestFoodModal({ open, accessToken, onClose }: { open: boolean
         {result.availability_note && <p className="recipe-note">{result.availability_note}</p>}
         {result.recipes.length === 0 && <div className="empty"><strong>No recipes this time</strong><p>Add a few active ingredients to your pantry and try again.</p></div>}
         {result.recipes.map((recipe, index) => <article className="recipe-card" key={`${recipe.name}-${index}`}>
-          <div className="recipe-title"><div><p className="eyebrow">{recipe.cuisine} · {recipe.prep_minutes + recipe.cook_minutes} min total</p><h3>{recipe.name}</h3></div></div>
+          <div className="recipe-title"><div><p className="eyebrow"><span className="recipe-type-label">{recipeTypeLabels[recipe.recipe_type]}</span> {recipe.cuisine} · {recipe.prep_minutes + recipe.cook_minutes} min · serves {result.servings} · {result.dietary_preference === 'vegetarian' ? 'Vegetarian' : 'Non-vegetarian'}</p><h3>{recipe.name}</h3></div></div>
           <p className="recipe-description">{recipe.description}</p>
           <p className="recipe-times">Prep {recipe.prep_minutes} min <span>·</span> Cook {recipe.cook_minutes} min</p>
           <h4>Ingredients</h4><ul className="recipe-ingredients">{recipe.ingredients.map(item => <li key={item.product_id}><span>{item.name}</span><strong>{item.quantity_amount} {item.quantity_unit}</strong></li>)}</ul>

@@ -149,6 +149,11 @@ button.secondary { background: #eef2ed !important; color: #395344 !important; }
 .meal-options { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 18px 0; }
 .meal-options button { min-height: 42px !important; padding: 0 8px; border: 1px solid #dce3db !important; border-radius: 11px !important; background: #fff !important; color: #52675a !important; font-size: 13px; }
 .meal-options button.selected { border-color: #315d43 !important; background: #eaf1e8 !important; color: #315d43 !important; box-shadow: inset 0 0 0 1px #315d43; }
+.recipe-preferences { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 14px; align-items: end; margin: 14px 0 18px; }
+.diet-options { display: flex; flex-wrap: wrap; gap: 8px 16px; min-width: 0; margin: 0; padding: 8px 10px 10px; border: 1px solid #dce3db; border-radius: 10px; }
+.diet-options legend { padding: 0 4px; color: #52675a; font-size: 12px; font-weight: 600; }
+.diet-options label { display: flex; align-items: center; gap: 6px; font-size: 12px; white-space: nowrap; }
+.diet-options input[type="radio"] { width: 16px; min-width: 16px; min-height: 16px; height: 16px; margin: 0; padding: 0; accent-color: #315d43; }
 .suggest-submit { width: 100%; }
 .recipe-error { margin: 14px 0 0; padding: 11px 13px; border: 1px solid #e4c7bd; border-radius: 10px; background: #fbf0eb; color: #8f4034; font-size: 13px; line-height: 1.45; overflow-wrap: anywhere; }
 .recipe-results { margin-top: 22px; }
@@ -156,6 +161,7 @@ button.secondary { background: #eef2ed !important; color: #395344 !important; }
 .recipe-results h3 { margin: 4px 0 0; font-size: 20px; }
 .recipe-note { padding: 11px 13px; border-radius: 10px; background: #fbf0d9; color: #74531e; font-size: 13px; line-height: 1.5; }
 .recipe-card, .history-card { margin-top: 12px; padding: 17px; border: 1px solid #e2e8e0; border-radius: 14px; background: #fff; }
+.recipe-type-label { display: inline-block; margin-right: 5px; padding: 3px 7px; border-radius: 999px; background: #e9f0e8; color: #315d44; font-size: 10px; letter-spacing: .04em; }
 .recipe-title h3 { margin: 5px 0 0; font-size: 19px; }
 .recipe-description { margin: 10px 0; color: #586a5f; font-size: 14px; line-height: 1.55; }
 .recipe-times { margin: 9px 0 15px; color: #7a887f; font-size: 12px; }
@@ -187,5 +193,6 @@ button.secondary { background: #eef2ed !important; color: #395344 !important; }
   .suggest-food-entry { align-items: flex-start; flex-direction: column; }
   .suggest-food-entry button { width: 100%; }
   .meal-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .recipe-preferences { grid-template-columns: 1fr; }
   .recipe-modal { padding: 18px; }
 }
